@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">ভোটার তালিকা</string>
+    <string name="app_subtitle">ওয়ার্ড ভোটার এন্ট্রি ও দ্রুত অনুসন্ধান</string>
+    <string name="sign_in_with_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="sign_out">লগআউট</string>
+    <string name="tab_search">খুঁজুন</string>
+    <string name="tab_import">PDF এন্ট্রি</string>
+    <string name="tab_files">ফাইল ও ওয়ার্ড</string>
+    <string name="search_hint">নাম, পিতা, মাতা বা ভোটার নং লিখুন…</string>
+    <string name="pick_pdf">ভোটার তালিকা PDF নির্বাচন করুন</string>
+    <string name="manual_add">নতুন ভোটার যোগ করুন</string>
+    <string name="save_all">সব ভোটার সংরক্ষণ করুন</string>
+    <string name="cancel">বাতিল</string>
+    <string name="delete">মুছুন</string>
+    <string name="edit">সম্পাদনা</string>
+    <string name="copy">কপি করুন</string>
+    <string name="share">শেয়ার করুন</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
+    <string name="cd_app_hero">ভোটার তালিকা ব্যবস্থাপনা চিত্র</string>
+    <string name="cd_empty_state">ভোটার তালিকা খালি</string>
+    <string name="cd_clear_search">সার্চ মুছুন</string>
+    <string name="cd_add_voter">নতুন ভোটার যোগ করুন</string>
+    <string name="cd_copy_voter">ভোটারের তথ্য কপি করুন</string>
+    <string name="cd_share_voter">ভোটারের তথ্য শেয়ার করুন</string>
+</resources>

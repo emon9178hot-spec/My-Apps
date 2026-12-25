@@ -1,0 +1,123 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidVoter(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.serialNo is string && data.serialNo.size() <= 40 &&
+        data.voterNo is string && data.voterNo.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        data.fatherName is string && data.fatherName.size() <= 200 &&
+        data.motherName is string && data.motherName.size() <= 200 &&
+        data.dateOfBirth is string && data.dateOfBirth.size() <= 64 &&
+        data.occupation is string && data.occupation.size() <= 120 &&
+        data.address is string && data.address.size() <= 400 &&
+        data.gender is string && data.gender in ['MALE', 'FEMALE', 'OTHER', 'UNKNOWN'] &&
+        data.wardName is string && data.wardName.size() <= 120 &&
+        (!('pdfImportId' in data) || (data.pdfImportId is string && data.pdfImportId.size() <= 128 && data.pdfImportId.matches('^[a-zA-Z0-9_\\-]*$'))) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPdfImport(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 240 &&
+        data.wardName is string && data.wardName.size() <= 120 &&
+        data.totalPages is int && data.totalPages >= 0 && data.totalPages <= 2000 &&
+        data.processedPages is int && data.processedPages >= 0 && data.processedPages <= 2000 &&
+        data.voterCount is int && data.voterCount >= 0 && data.voterCount <= 50000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- User-Scoped Voter Records ---
+    match /users/{userId}/voters/{voterId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(voterId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(voterId) &&
+        incoming().keys().hasAll([
+          'userId', 'serialNo', 'voterNo', 'name', 'fatherName', 'motherName',
+          'dateOfBirth', 'occupation', 'address', 'gender', 'wardName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'serialNo', 'voterNo', 'name', 'fatherName', 'motherName',
+          'dateOfBirth', 'occupation', 'address', 'gender', 'wardName',
+          'pdfImportId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidVoter(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidVoter(incoming(), userId) &&
+        isValidId(voterId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'serialNo', 'voterNo', 'name', 'fatherName', 'motherName',
+          'dateOfBirth', 'occupation', 'address', 'gender', 'wardName',
+          'pdfImportId', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(voterId);
+    }
+
+    // --- User-Scoped PDF Import Batches ---
+    match /users/{userId}/pdfImports/{importId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(importId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(importId) &&
+        incoming().keys().hasAll([
+          'userId', 'fileName', 'wardName', 'totalPages',
+          'processedPages', 'voterCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'fileName', 'wardName', 'totalPages',
+          'processedPages', 'voterCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidPdfImport(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidPdfImport(incoming(), userId) &&
+        isValidId(importId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fileName', 'wardName', 'totalPages',
+          'processedPages', 'voterCount', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(importId);
+    }
+  }
+}

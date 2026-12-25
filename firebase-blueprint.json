@@ -1,0 +1,146 @@
+{
+  "entities": {
+    "Voter": {
+      "title": "Voter",
+      "description": "A single voter record imported from a ward voter list PDF or entered manually.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "serialNo": {
+          "type": "string",
+          "description": "Voter list serial number (ক্রমিক নং)."
+        },
+        "voterNo": {
+          "type": "string",
+          "description": "Voter ID number or NID (ভোটার নং)."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the voter (ভোটারের নাম)."
+        },
+        "fatherName": {
+          "type": "string",
+          "description": "Father or husband name (পিতা/স্বামীর নাম)."
+        },
+        "motherName": {
+          "type": "string",
+          "description": "Mother name (মাতার নাম)."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth string (জন্ম তারিখ)."
+        },
+        "occupation": {
+          "type": "string",
+          "description": "Occupation (পেশা)."
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential address / village / house (ঠিকানা)."
+        },
+        "gender": {
+          "type": "string",
+          "description": "Voter gender.",
+          "enum": ["MALE", "FEMALE", "OTHER", "UNKNOWN"]
+        },
+        "wardName": {
+          "type": "string",
+          "description": "Ward number or area label (ওয়ার্ড/এলাকা)."
+        },
+        "pdfImportId": {
+          "type": "string",
+          "description": "Optional ID of the PdfImport batch this voter came from."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "serialNo",
+        "voterNo",
+        "name",
+        "fatherName",
+        "motherName",
+        "dateOfBirth",
+        "occupation",
+        "address",
+        "gender",
+        "wardName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PdfImport": {
+      "title": "PdfImport",
+      "description": "Metadata record for a voter list PDF file imported by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original display name of the imported PDF file."
+        },
+        "wardName": {
+          "type": "string",
+          "description": "Ward number or area name assigned during import."
+        },
+        "totalPages": {
+          "type": "integer",
+          "description": "Total number of pages detected in the PDF."
+        },
+        "processedPages": {
+          "type": "integer",
+          "description": "Number of pages scanned and extracted."
+        },
+        "voterCount": {
+          "type": "integer",
+          "description": "Number of voter records saved from this PDF batch."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fileName",
+        "wardName",
+        "totalPages",
+        "processedPages",
+        "voterCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/voters/{voterId}": {
+      "schema": { "$ref": "#/entities/Voter" },
+      "description": "User-scoped ward voter records for instant search by name, father name, mother name, or voter number."
+    },
+    "/users/{userId}/pdfImports/{importId}": {
+      "schema": { "$ref": "#/entities/PdfImport" },
+      "description": "User-scoped log of imported voter list PDF batches."
+    }
+  }
+}

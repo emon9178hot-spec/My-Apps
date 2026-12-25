@@ -1,0 +1,6 @@
+{
+  "name": "ভোটার তালিকা",
+  "description": "ওয়ার্ডের ভোটার তালিকা PDF থেকে স্বয়ংক্রিয়ভাবে এন্ট্রি, সংরক্ষণ ও নাম, পিতার নাম বা মাতার নাম দিয়ে দ্রুত অনুসন্ধানের অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
